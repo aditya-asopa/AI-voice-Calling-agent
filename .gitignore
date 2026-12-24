@@ -1,0 +1,44 @@
+# Virtual environments & Python artifacts
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Spreadsheets, backups & customer data
+*.xlsx
+*.xls
+*.xlsm
+*.jsonl
+45E4F230
+saved_worksheet_temp.xml
+
+# Call recordings, TTS cache & logs
+call_audio/
+tts_cache/
+voice_audio/
+logs/
+*.wav
+*.mp3
+*.csv
+daily_cost_log.json
+audio_bridge_alerts.csv
+
+# Credentials & local configs
+email_config.json
+.env
+*.pem
+*.key
+
+# Binaries & archives
+*.exe
+*.exe.old
+*.dll
+*.zip
+
+# OS / Editor
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

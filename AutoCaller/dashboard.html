@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Voice Calling Agent — Live 50-Dialer Command Center</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --card-hover: #fafbfc;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --emerald: #15803d;
+      --emerald-glow: #f0fdf4;
+      --emerald-border: #bbf7d0;
+      --cyan: #0369a1;
+      --cyan-glow: #f0f9ff;
+      --cyan-border: #bae6fd;
+      --amber: #b45309;
+      --amber-glow: #fffbeb;
+      --amber-border: #fde68a;
+      --indigo: #4338ca;
+      --indigo-glow: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --rose: #be123c;
+      --rose-glow: #fff1f2;
+      --rose-border: #fecdd3;
+      --radius: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px 24px 56px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .container { max-width: 1480px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 14px 18px; background: var(--panel);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: #0f172a;
+      display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #ffffff;
+      letter-spacing: 0.02em; flex-shrink: 0;
+    }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--text); }
+    .submeta { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .submeta strong { color: var(--text-soft); font-weight: 600; }
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; background: var(--surface);
+      border: 1px solid var(--border); color: var(--text-soft); white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill.live { color: var(--emerald); background: var(--emerald-glow); border-color: var(--emerald-border); }
+    .pill.warn { color: var(--amber); background: var(--amber-glow); border-color: var(--amber-border); }
+    .pill.offline { color: var(--rose); background: var(--rose-glow); border-color: var(--rose-border); }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .dot.pulse { animation: pulse 1.5s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .btn, select.ctrl-select, input.ctrl-input {
+      background: #ffffff; color: var(--text-soft); border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 6px 11px; font-size: 12px; font-weight: 600; outline: none;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover, select.ctrl-select:hover { border-color: #94a3b8; background: var(--surface); color: var(--text); }
+    .btn.active { border-color: #0f172a; color: #ffffff; background: #0f172a; }
+    .btn.primary { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+    .btn.primary:hover { background: #1e293b; border-color: #1e293b; color: #ffffff; }
+    input.ctrl-input { width: 205px; font-weight: 400; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text); }
+    input.ctrl-input:focus, .search-box:focus { border-color: #0369a1; }
+
+    /* Today vs Consolidated Scorecard Banner */
+    .summary-split {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 960px) { .summary-split { grid-template-columns: 1fr; } }
+    .scope-card {
+      background: var(--panel);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .scope-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px; gap: 8px;
+    }
+    .scope-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      display: flex; align-items: center; gap: 8px; color: var(--text);
+    }
+    .scope-title .tag-today { color: var(--cyan); }
+    .scope-title .tag-cons { color: var(--indigo); }
+    .scope-metrics {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+    }
+    @media (max-width: 600px) { .scope-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mini-stat {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px;
+    }
+    .mini-stat .m-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .mini-stat .m-val { font-size: 19px; font-weight: 700; margin: 2px 0 1px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mini-stat .m-sub { font-size: 10.5px; color: var(--muted); }
+    .mini-stat.green { background: #f8fdf9; border-color: #dcfce7; }
+    .mini-stat.green .m-val { color: var(--emerald); }
+    .mini-stat.cyan .m-val { color: var(--cyan); }
+    .mini-stat.indigo .m-val { color: var(--indigo); }
+    .mini-stat.amber .m-val { color: var(--amber); }
+
+    /* Live Batch KPI Strip */
+    .analytics-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 1.3fr; gap: 12px; margin-bottom: 18px;
+    }
+    @media (max-width: 1120px) { .analytics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .kpi .val { font-size: 22px; font-weight: 700; margin: 4px 0 2px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .kpi.accent-green .val { color: var(--emerald); }
+    .kpi.accent-cyan .val { color: var(--cyan); }
+    .capacity-card { flex-direction: row; align-items: center; gap: 14px; }
+    .ring-wrap { position: relative; width: 62px; height: 62px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 62px; height: 62px; }
+    .ring-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 10px;
+    }
+    .section-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-soft);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* 7 Dialer Cards */
+    .slots-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .slot-card {
+      position: relative; background: var(--card); border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      border-radius: var(--radius); padding: 14px 15px; display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer; overflow: hidden; box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .slot-card:hover { background: var(--card-hover); border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+    .slot-card.state-speaking { border-color: var(--emerald-border); border-left: 4px solid #16a34a; }
+    .slot-card.state-listening { border-color: var(--cyan-border); border-left: 4px solid #0284c7; }
+    .slot-card.state-connected { border-color: var(--emerald-border); border-left: 4px solid #16a34a; }
+    .slot-card.state-dialing { border-color: var(--amber-border); border-left: 4px solid #d97706; }
+    .slot-card.state-idle { background: #fbfcfd; border-left: 3px solid #cbd5e1; }
+    .slot-card.state-idle:hover { background: #ffffff; }
+
+    .slot-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .slot-id-wrap { display: flex; align-items: center; gap: 8px; }
+    .slot-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #f1f5f9; border: 1px solid var(--border); color: var(--text-soft); font-variant-numeric: tabular-nums; }
+    .pool-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .pool-tag.new { color: var(--cyan); background: var(--cyan-glow); border: 1px solid var(--cyan-border); }
+    .pool-tag.retry { color: var(--indigo); background: var(--indigo-glow); border: 1px solid var(--indigo-border); }
+    .row-tag { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+    .badge { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; }
+    .badge.green { color: var(--emerald); background: var(--emerald-glow); border-color: var(--emerald-border); }
+    .badge.cyan { color: var(--cyan); background: var(--cyan-glow); border-color: var(--cyan-border); }
+    .badge.amber { color: var(--amber); background: var(--amber-glow); border-color: var(--amber-border); }
+    .badge.rose { color: var(--rose); background: var(--rose-glow); border-color: var(--rose-border); }
+    .badge.indigo { color: var(--indigo); background: var(--indigo-glow); border-color: var(--indigo-border); }
+    .badge.slate { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+
+    .wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .wave i { display: block; width: 2px; border-radius: 2px; background: currentColor; animation: eq 0.8s infinite ease-in-out; }
+    .wave i:nth-child(1) { height: 4px; animation-delay: 0s; }
+    .wave i:nth-child(2) { height: 10px; animation-delay: 0.15s; }
+    .wave i:nth-child(3) { height: 6px; animation-delay: 0.3s; }
+    .wave i:nth-child(4) { height: 9px; animation-delay: 0.45s; }
+    @keyframes eq { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+
+    .caller-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .caller-name { font-size: 15.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .caller-phone-btn {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; font-weight: 600; color: var(--cyan);
+      background: var(--cyan-glow); border: 1px solid var(--cyan-border);
+      padding: 2px 8px; border-radius: 6px; cursor: pointer; flex-shrink: 0; font-variant-numeric: tabular-nums;
+    }
+    .caller-phone-btn:hover { background: #e0f2fe; border-color: #7dd3fc; }
+
+    .timing-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 11.5px;
+    }
+    .timing-cell .t-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .timing-cell .t-val { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 600; color: var(--text-soft); margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .timing-cell .t-val.timer { color: var(--text); font-size: 13px; font-weight: 700; }
+
+    .dialogue-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 5px; min-height: 56px;
+    }
+    .d-line { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; overflow: hidden; }
+    .d-text { overflow: hidden; text-overflow: ellipsis; }
+    .d-bot { color: var(--text-soft); }
+    .d-cust { color: #065f46; }
+    .d-who { font-size: 9.5px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+    .d-who.bot { background: var(--indigo-glow); color: var(--indigo); border: 1px solid var(--indigo-border); }
+    .d-who.cust { background: var(--emerald-glow); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+    .outcomes-panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
+    }
+    .stacked-bar { height: 9px; width: 100%; border-radius: 99px; overflow: hidden; background: #e2e8f0; display: flex; margin-bottom: 12px; }
+    .stacked-seg { height: 100%; transition: width 0.35s ease; }
+    .chips-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-soft); cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); background: #f1f5f9; }
+    .chip.selected { border-color: #0f172a; background: #0f172a; color: #ffffff; }
+    .chip.selected span[style] { color: #cbd5e1 !important; }
+    .chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .table-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .search-box {
+      background: #ffffff; color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 7px 12px; font-size: 12.5px; width: 280px; outline: none;
+    }
+    .table-wrap {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow-x: auto; box-shadow: var(--shadow-sm); margin-bottom: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; background: var(--surface); cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: var(--text); background: #f1f5f9; }
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .remarks-cell { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      display: none; justify-content: flex-end; z-index: 60;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(460px, 95vw); height: 100%; background: #ffffff;
+      border-left: 1px solid var(--border); padding: 20px;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.12);
+      display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .chat-feed {
+      display: flex; flex-direction: column; gap: 9px; flex: 1; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-y: auto; min-height: 220px;
+    }
+    .bubble { max-width: 88%; padding: 8px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; }
+    .bubble.bot { align-self: flex-start; background: #ffffff; border: 1px solid var(--border); color: var(--text); }
+    .bubble.cust { align-self: flex-end; background: var(--emerald-glow); border: 1px solid var(--emerald-border); color: #064e3b; }
+    .bubble-meta { font-size: 10px; color: var(--muted); margin-bottom: 3px; font-weight: 700; text-transform: uppercase; }
+
+    .toast-stack { position: fixed; bottom: 18px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 80; }
+    .toast { background: #ffffff; border: 1px solid var(--border-strong); border-left: 4px solid #16a34a; color: var(--text); box-shadow: var(--shadow-md); padding: 10px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-icon">SV</div>
+        <div>
+          <div class="title-row">
+            <h1 id="dashHeading">AI Voice Calling Agent — 50-Dialer Command Center</h1>
+            <span id="batchStatusPill" class="pill"><span class="dot"></span>Connecting...</span>
+          </div>
+          <div class="submeta" id="metaLine"><span>Waiting for backend telemetry...</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="pill mono" id="clockPill">--:--:-- IST</span>
+        <span class="pill" id="cpsPill">CPS: 1/sec</span>
+        <button class="btn active" id="btnAutoPoll" onclick="toggleAutoPoll()">Auto: ON</button>
+        <select class="ctrl-select" id="pollIntervalSel" onchange="changePollInterval()">
+          <option value="500">0.5s</option>
+          <option value="1000" selected>1s</option>
+          <option value="2000">2s</option>
+          <option value="5000">5s</option>
+        </select>
+        <button class="btn" id="btnChime" onclick="toggleChime()">Chime: OFF</button>
+        <input id="apiEndpoint" class="ctrl-input" title="Telemetry API URL" />
+        <button class="btn primary" onclick="fetchNow()">Sync</button>
+      </div>
+    </div>
+
+    <!-- TODAY vs CONSOLIDATED SCORECARDS -->
+    <div class="summary-split">
+      <div class="scope-card">
+        <div class="scope-head">
+          <div class="scope-title"><span class="tag-today">● Today Summary</span> <span id="todayDateLbl" class="mono" style="font-size:11px;color:var(--muted);">—</span></div>
+          <span class="pill" id="todaySpendPill">Est. Cost: ₹0.00</span>
+        </div>
+        <div class="scope-metrics">
+          <div class="mini-stat cyan"><div class="m-lbl">Dialled</div><div class="m-val" id="tdDialled">0</div><div class="m-sub" id="tdCalling">0 live</div></div>
+          <div class="mini-stat"><div class="m-lbl">Picked Up</div><div class="m-val" id="tdPicked">0</div><div class="m-sub" id="tdPickupPct">0% pickup</div></div>
+          <div class="mini-stat amber"><div class="m-lbl">No Answer</div><div class="m-val" id="tdNoAns">0</div><div class="m-sub" id="tdErr">0 errors</div></div>
+          <div class="mini-stat green"><div class="m-lbl">Interested</div><div class="m-val" id="tdInterested">0</div><div class="m-sub" id="tdBm">+ 0 BM</div></div>
+          <div class="mini-stat indigo"><div class="m-lbl">Total Converts</div><div class="m-val" id="tdConverts">0</div><div class="m-sub" id="tdConvPct">0% of picked</div></div>
+        </div>
+      </div>
+
+      <div class="scope-card">
+        <div class="scope-head">
+          <div class="scope-title"><span class="tag-cons">◆ Consolidated (All Days)</span></div>
+          <span class="pill" id="consPendingPill">Pending: — / —</span>
+        </div>
+        <div class="scope-metrics">
+          <div class="mini-stat cyan"><div class="m-lbl">Dialled</div><div class="m-val" id="csDialled">0</div><div class="m-sub" id="csTotalAcc">of 0 accounts</div></div>
+          <div class="mini-stat"><div class="m-lbl">Picked Up</div><div class="m-val" id="csPicked">0</div><div class="m-sub" id="csPickupPct">0% pickup</div></div>
+          <div class="mini-stat amber"><div class="m-lbl">No Answer</div><div class="m-val" id="csNoAns">0</div><div class="m-sub" id="csSkips">0 dup/inv</div></div>
+          <div class="mini-stat green"><div class="m-lbl">Interested</div><div class="m-val" id="csInterested">0</div><div class="m-sub" id="csBm">+ 0 BM</div></div>
+          <div class="mini-stat indigo"><div class="m-lbl">Total Converts</div><div class="m-val" id="csConverts">0</div><div class="m-sub" id="csConvPct">0% of picked</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURRENT BATCH TELEMETRY STRIP -->
+    <div class="analytics-row">
+      <div class="kpi accent-green">
+        <div class="label">Active Dialers (Live)</div>
+        <div class="val" id="kpiActive">0 / 7</div>
+        <div class="sub" id="kpiActiveSub">0 connected · 0 dialing</div>
+      </div>
+      <div class="kpi accent-cyan">
+        <div class="label">Current Run Queue</div>
+        <div class="val" id="kpiRemaining">—</div>
+        <div class="sub" id="kpiTotal">Queued: — · Dispatched: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Current Run Picked</div>
+        <div class="val" id="kpiCompleted">0</div>
+        <div class="sub" id="kpiInterested">Interested: 0 · BM: 0</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Today API Spend</div>
+        <div class="val" id="kpiCost">₹0.00</div>
+        <div class="sub" id="kpiCallsToday">0 calls logged · 0 TTS chars</div>
+      </div>
+      <div class="kpi capacity-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#e2e8f0" stroke-width="6"></circle>
+            <circle id="progressArc" cx="32" cy="32" r="26" fill="none" stroke="#15803d" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+          </svg>
+          <div class="ring-label" id="progressPct">0%</div>
+        </div>
+        <div>
+          <div class="label">Session Progress</div>
+          <div style="font-size:15px;font-weight:700;margin-top:3px;" id="progressCount">0 / 0</div>
+          <div class="sub" id="convRateSub">NoAns/Skip: 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARALLEL DIALERS -->
+    <div class="section-head">
+      <div class="section-title">
+        <span id="slotsTitleLbl">50 Parallel Dialer Slots</span>
+        <span class="pill" id="lastPoll" style="font-weight:500;">—</span>
+      </div>
+      <div class="section-actions">
+        <button class="btn active" id="btnShowAllSlots" onclick="setSlotFilter('all')">All 50 Slots</button>
+        <button class="btn" id="btnShowActiveSlots" onclick="setSlotFilter('active')">Active Only</button>
+      </div>
+    </div>
+    <div class="slots-grid" id="slotsGrid"></div>
+
+    <!-- CONVERTS / INTERESTED & BM LEADS SECTION -->
+    <div class="section-head">
+      <div class="section-title"><span>Converts — Interested & Branch Manager Leads</span></div>
+      <div class="section-actions">
+        <button class="btn active" id="btnConvToday" onclick="setConvertScope('today')">Today Leads</button>
+        <button class="btn" id="btnConvCons" onclick="setConvertScope('consolidated')">Consolidated Leads</button>
+        <button class="btn" onclick="exportConvertsCsv()">Export Leads CSV</button>
+      </div>
+    </div>
+    <div class="table-toolbar">
+      <input id="convSearch" class="search-box" placeholder="Search interested leads by name, phone, or remarks..." oninput="renderConvertsTable()" />
+      <div class="section-actions">
+        <button class="btn active" id="btnLeadAll" onclick="setLeadTypeFilter('ALL')">All Converts</button>
+        <button class="btn" id="btnLeadInt" onclick="setLeadTypeFilter('Interested')">Interested Only</button>
+        <button class="btn" id="btnLeadBm" onclick="setLeadTypeFilter('Referred to Branch Manager')">Referred to BM</button>
+        <span class="pill live" id="convCountPill">0 leads</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Time</th>
+            <th>Row</th>
+            <th>Customer Name</th>
+            <th>Phone Number</th>
+            <th>Outcome</th>
+            <th>Duration</th>
+            <th>Customer Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="convertsBody">
+          <tr><td colspan="7" style="color:var(--muted);text-align:center;padding:20px;">No Interested or BM Referral leads yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- OUTCOME BREAKDOWN BAR -->
+    <div class="section-head">
+      <div class="section-title"><span>Outcome Breakdown</span></div>
+      <div class="section-actions">
+        <button class="btn" id="btnOutSession" onclick="setOutcomeScope('session')">Current Run</button>
+        <button class="btn active" id="btnOutToday" onclick="setOutcomeScope('today')">Today</button>
+        <button class="btn" id="btnOutCons" onclick="setOutcomeScope('consolidated')">Consolidated</button>
+      </div>
+    </div>
+    <div class="outcomes-panel">
+      <div class="stacked-bar" id="stackedBar"></div>
+      <div class="chips-row" id="outcomesBar"></div>
+    </div>
+
+    <!-- RECENT CALLS LOG -->
+    <div class="section-head">
+      <div class="section-title"><span>Recent Session Calls Log (Click row for transcript)</span></div>
+    </div>
+    <div class="table-toolbar">
+      <input id="tableSearch" class="search-box" placeholder="Search recent calls..." oninput="renderRecentTable()" />
+      <div class="section-actions">
+        <span class="pill" id="tableCountPill">0 calls</span>
+        <button class="btn" onclick="exportVisibleCsv()">Export Session CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="setSort('ended_at')">Ended ⇅</th>
+            <th onclick="setSort('slot_id')">Dialer ⇅</th>
+            <th onclick="setSort('row')">Row ⇅</th>
+            <th onclick="setSort('customer_name')">Customer ⇅</th>
+            <th onclick="setSort('phone')">Phone</th>
+            <th onclick="setSort('status')">Status ⇅</th>
+            <th onclick="setSort('outcome')">Outcome ⇅</th>
+            <th onclick="setSort('duration_sec')">Duration ⇅</th>
+            <th onclick="setSort('cost_inr')">Cost ⇅</th>
+            <th>Customer Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="recentBody">
+          <tr><td colspan="10" style="color:var(--muted);text-align:center;padding:24px;">No finished calls recorded in this run yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Call Inspector Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="row-tag" id="drawerSubtitle">Row —</div>
+          <h2 id="drawerName" style="font-size:20px;margin-top:2px;">Customer</h2>
+          <div class="mono" id="drawerPhone" style="color:#0369a1;font-size:13px;margin-top:2px;">—</div>
+        </div>
+        <button class="btn" onclick="closeDrawer()">✕ Close</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="drawerBadges"></div>
+      <div class="timing-grid" id="drawerTiming"></div>
+      <div class="section-title" style="margin:4px 0 0;">Live / Captured Conversation</div>
+      <div class="chat-feed" id="drawerChat"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary" style="flex:1;justify-content:center;" onclick="copyDrawerPhone()">Copy Phone Number</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    const apiInput = document.getElementById("apiEndpoint");
+    apiInput.value = window.location.protocol.startsWith("http")
+      ? `${window.location.origin}/api/dashboard`
+      : "http://127.0.0.1:8000/api/dashboard";
+
+    const OUTCOME_COLORS = {
+      "Interested": "#10b981",
+      "Referred to Branch Manager": "#6366f1",
+      "Call Disconnected": "#06b6d4",
+      "Not Interested": "#f43f5e",
+      "Technical Issue": "#f59e0b",
+      "No Response": "#94a3b8",
+      "No Answer": "#64748b",
+      "Wrong Number": "#ec4899",
+      "Unclear - Ended": "#8b5cf6",
+      "Unclear - Escalated": "#a855f7",
+      "Max Turns Reached": "#fb923c",
+      "Error": "#ef4444"
+    };
+
+    let lastData = null;
+    let autoPoll = true;
+    let pollMs = 1000;
+    let pollTimer = null;
+    let chimeEnabled = false;
+    let slotFilter = "all";
+    let convertScope = "today";
+    let leadTypeFilter = "ALL";
+    let outcomeScope = "today";
+    let outcomeFilter = "ALL";
+    let sortKey = "ended_at";
+    let sortDir = -1;
+    let inspectorTarget = null;
+    let prevSeenConverts = new Set();
+    const liveTurnMemory = new Map();
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => (
+        {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]
+      ));
+    }
+
+    function fmtElapsed(sec) {
+      if (sec == null || sec < 0 || Number.isNaN(sec)) return "--:--";
+      const s = Math.floor(sec);
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.3s"; }, 3200);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function playConvertChime() {
+      if (!chimeEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.08, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.26);
+        });
+      } catch (_) {}
+    }
+
+    function badgeInfo(state) {
+      const st = (state || "Idle").toLowerCase();
+      if (st.includes("speaking")) return { cls: "green", cardCls: "state-speaking", eq: true };
+      if (st.includes("listening")) return { cls: "cyan", cardCls: "state-listening", eq: true };
+      if (st.includes("connected")) return { cls: "green", cardCls: "state-connected", eq: false, pulse: true };
+      if (st.includes("dial") || st.includes("ring")) return { cls: "amber", cardCls: "state-dialing", eq: false, pulse: true };
+      if (st.includes("error")) return { cls: "rose", cardCls: "", eq: false };
+      return { cls: "slate", cardCls: "state-idle", eq: false };
+    }
+
+    function outcomeBadgeCls(out) {
+      const o = (out || "").toLowerCase();
+      if (o === "interested") return "green";
+      if (o.includes("branch")) return "indigo";
+      if (o.includes("not interested") || o.includes("error")) return "rose";
+      if (o.includes("technical") || o.includes("no response")) return "amber";
+      if (o.includes("disconnected")) return "cyan";
+      return "slate";
+    }
+
+    function rememberTurns(slot) {
+      if (!slot || !slot.row) return;
+      if (!liveTurnMemory.has(slot.row)) liveTurnMemory.set(slot.row, []);
+      const arr = liveTurnMemory.get(slot.row);
+      const pushIfNew = (role, text) => {
+        if (!text) return;
+        const lastSame = [...arr].reverse().find(x => x.role === role);
+        if (!lastSame || lastSame.text !== text) arr.push({ role, text });
+      };
+      pushIfNew("bot", slot.last_bot);
+      pushIfNew("cust", slot.last_customer);
+    }
+
+    function copyPhone(phone, ev) {
+      if (ev) ev.stopPropagation();
+      if (!phone || phone === "—") return;
+      navigator.clipboard?.writeText(phone).then(() => showToast(`Copied ${phone}`));
+    }
+
+    function toggleAutoPoll() {
+      autoPoll = !autoPoll;
+      const btn = document.getElementById("btnAutoPoll");
+      btn.textContent = autoPoll ? "Auto: ON" : "Auto: PAUSED";
+      btn.classList.toggle("active", autoPoll);
+      restartPollTimer();
+    }
+
+    function changePollInterval() {
+      pollMs = Number(document.getElementById("pollIntervalSel").value) || 1000;
+      restartPollTimer();
+    }
+
+    function toggleChime() {
+      chimeEnabled = !chimeEnabled;
+      const btn = document.getElementById("btnChime");
+      btn.textContent = chimeEnabled ? "Chime: ON" : "Chime: OFF";
+      btn.classList.toggle("active", chimeEnabled);
+      if (chimeEnabled) playConvertChime();
+    }
+
+    function setSlotFilter(mode) {
+      slotFilter = mode;
+      document.getElementById("btnShowAllSlots").classList.toggle("active", mode === "all");
+      document.getElementById("btnShowActiveSlots").classList.toggle("active", mode === "active");
+      if (lastData) renderSlots(lastData);
+    }
+
+    function setConvertScope(scope) {
+      convertScope = scope;
+      document.getElementById("btnConvToday").classList.toggle("active", scope === "today");
+      document.getElementById("btnConvCons").classList.toggle("active", scope === "consolidated");
+      renderConvertsTable();
+    }
+
+    function setLeadTypeFilter(kind) {
+      leadTypeFilter = kind;
+      document.getElementById("btnLeadAll").classList.toggle("active", kind === "ALL");
+      document.getElementById("btnLeadInt").classList.toggle("active", kind === "Interested");
+      document.getElementById("btnLeadBm").classList.toggle("active", kind === "Referred to Branch Manager");
+      renderConvertsTable();
+    }
+
+    function setOutcomeScope(scope) {
+      outcomeScope = scope;
+      outcomeFilter = "ALL";
+      document.getElementById("btnOutSession").classList.toggle("active", scope === "session");
+      document.getElementById("btnOutToday").classList.toggle("active", scope === "today");
+      document.getElementById("btnOutCons").classList.toggle("active", scope === "consolidated");
+      if (lastData) {
+        renderOutcomes(lastData);
+        renderRecentTable();
+      }
+    }
+
+    function setOutcomeFilter(out) {
+      outcomeFilter = (outcomeFilter === out) ? "ALL" : out;
+      if (lastData) {
+        renderOutcomes(lastData);
+        renderRecentTable();
+      }
+    }
+
+    function setSort(key) {
+      if (sortKey === key) sortDir *= -1;
+      else { sortKey = key; sortDir = key === "ended_at" ? -1 : 1; }
+      renderRecentTable();
+    }
+
+    function getFilteredConverts() {
+      if (!lastData) return [];
+      const base = convertScope === "today"
+        ? (lastData.today_converts || [])
+        : (lastData.consolidated_converts || []);
+      const q = (document.getElementById("convSearch").value || "").trim().toLowerCase();
+      return base.filter(c => {
+        if (leadTypeFilter !== "ALL" && c.outcome !== leadTypeFilter) return false;
+        if (!q) return true;
+        return String(c.customer_name || "").toLowerCase().includes(q) ||
+          String(c.phone || "").toLowerCase().includes(q) ||
+          String(c.row || "").includes(q) ||
+          String(c.remarks || "").toLowerCase().includes(q);
+      });
+    }
+
+    function renderConvertsTable() {
+      const list = getFilteredConverts();
+      document.getElementById("convCountPill").textContent = `${list.length} lead${list.length === 1 ? "" : "s"}`;
+      const tbody = document.getElementById("convertsBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:20px;">No matching Interested / BM Referral leads in ${convertScope === "today" ? "Today" : "Consolidated"} view.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => `
+        <tr onclick="copyPhone('${esc(c.phone)}', event)">
+          <td class="mono">${esc(c.time || c.date || "—")}</td>
+          <td class="mono">${c.row}</td>
+          <td><strong>${esc(c.customer_name)}</strong></td>
+          <td><button class="caller-phone-btn" onclick="copyPhone('${esc(c.phone)}', event)" title="Copy phone">${esc(c.phone)}</button></td>
+          <td><span class="badge ${outcomeBadgeCls(c.outcome)}">${esc(c.outcome)}</span></td>
+          <td class="mono">${c.duration_sec != null ? `${c.duration_sec}s` : "—"}</td>
+          <td class="remarks-cell" title="${esc(c.remarks || "")}">${esc(c.remarks || "—")}</td>
+        </tr>`).join("");
+    }
+
+    function exportConvertsCsv() {
+      const rows = getFilteredConverts();
+      const header = ["DateTime", "Row", "Customer Name", "Phone", "Outcome", "DurationSec", "Remarks"];
+      const lines = [header.join(",")].concat(rows.map(r => [
+        r.time || r.date, r.row, r.customer_name, r.phone, r.outcome, r.duration_sec ?? "", r.remarks ?? ""
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `converts_${convertScope}_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast(`Exported ${rows.length} convert leads`);
+    }
+
+    function renderSlots(data) {
+      const nowEpoch = Date.now() / 1000;
+      let slots = data.slots || [];
+      slots.forEach(rememberTurns);
+      if (slotFilter === "active") slots = slots.filter(s => (s.state || "Idle") !== "Idle");
+      const grid = document.getElementById("slotsGrid");
+      if (!slots.length) {
+        grid.innerHTML = `<div class="slot-card state-idle" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">No dialers are currently active.</div>`;
+        return;
+      }
+      grid.innerHTML = slots.map(s => {
+        const bi = badgeInfo(s.state);
+        const active = bi.cls !== "slate";
+        const totalElapsed = active && s.started_epoch ? fmtElapsed(nowEpoch - s.started_epoch) : (s.last_duration_sec != null ? fmtElapsed(s.last_duration_sec) : "--:--");
+        const talkElapsed = active && s.connected_epoch ? fmtElapsed(nowEpoch - s.connected_epoch) : "--:--";
+        const phoneToShow = s.phone || s.last_phone || "—";
+        const indicator = bi.eq ? '<span class="wave"><i></i><i></i><i></i><i></i></span>' : (bi.pulse ? '<span class="dot pulse"></span>' : '');
+        const poolCls = s.pool === "retry" ? "retry" : "new";
+        const poolBadge = (data.retry_channels > 0)
+          ? `<span class="pool-tag ${poolCls}">${poolCls === "retry" ? (s.retry_count > 0 ? `Retry #${s.retry_count}` : "Retry") : "New"}</span>`
+          : "";
+        return `
+          <div class="slot-card ${bi.cardCls}" onclick="openSlotDrawer(${s.slot_id})">
+            <div class="slot-head">
+              <div class="slot-id-wrap">
+                <span class="slot-tag">DIALER #${s.slot_id}</span>
+                ${poolBadge}
+                <span class="row-tag">${s.row ? `Row ${s.row}` : "Standby"}</span>
+              </div>
+              <span class="badge ${bi.cls}">${indicator}${esc(s.state || "Idle")}</span>
+            </div>
+            <div class="caller-row">
+              <div class="caller-name">${esc(s.customer_name || (s.last_customer_name ? `Last: ${s.last_customer_name}` : "Waiting for next number..."))}</div>
+              <button class="caller-phone-btn" onclick="copyPhone('${esc(phoneToShow)}', event)" title="Copy phone">${esc(phoneToShow)}</button>
+            </div>
+            <div class="timing-grid">
+              <div class="timing-cell"><div class="t-lbl">Started</div><div class="t-val">${esc(s.started_at || "—")}</div></div>
+              <div class="timing-cell"><div class="t-lbl">Turn / Phase</div><div class="t-val">${s.turn != null ? `T${s.turn}` : "—"}${s.phase ? ` · ${esc(s.phase.replace("_", " "))}` : ""}</div></div>
+              <div class="timing-cell"><div class="t-lbl">${active && s.connected_epoch ? "Total / Talk" : (active ? "Ringing" : "Last Dur.")}</div><div class="t-val timer">${totalElapsed}${active && s.connected_epoch ? ` <span style="color:var(--emerald);font-size:11px;">(${talkElapsed})</span>` : ""}</div></div>
+            </div>
+            <div class="dialogue-box">
+              <div class="d-line d-bot"><span class="d-who bot">Riya</span><span class="d-text">${esc(s.last_bot || (s.last_outcome ? `Last outcome: ${s.last_outcome}` : "Ready for next call"))}</span></div>
+              <div class="d-line d-cust"><span class="d-who cust">Cust</span><span class="d-text">${esc(s.last_customer || "—")}</span></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderOutcomes(data) {
+      let outcomes = {};
+      if (outcomeScope === "session") outcomes = data.outcomes || {};
+      else if (outcomeScope === "today") outcomes = (data.excel_today && data.excel_today.outcomes) || data.outcomes || {};
+      else outcomes = (data.excel_consolidated && data.excel_consolidated.outcomes) || {};
+
+      const entries = Object.entries(outcomes).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((acc, [, v]) => acc + v, 0);
+      const bar = document.getElementById("stackedBar");
+      const chips = document.getElementById("outcomesBar");
+
+      if (!entries.length) {
+        bar.innerHTML = "";
+        chips.innerHTML = `<span style="color:var(--muted);font-size:12px;">No outcomes recorded in this view yet.</span>`;
+        return;
+      }
+
+      bar.innerHTML = entries.map(([k, v]) => {
+        const pct = total ? (v / total) * 100 : 0;
+        const col = OUTCOME_COLORS[k] || "#64748b";
+        return `<div class="stacked-seg" style="width:${pct.toFixed(2)}%;background:${col};" title="${esc(k)}: ${v} (${pct.toFixed(1)}%)"></div>`;
+      }).join("");
+
+      const allChip = `<span class="chip ${outcomeFilter === "ALL" ? "selected" : ""}" onclick="setOutcomeFilter('ALL')">All (${total})</span>`;
+      const rest = entries.map(([k, v]) => {
+        const col = OUTCOME_COLORS[k] || "#64748b";
+        const pct = total ? Math.round((v / total) * 100) : 0;
+        return `
+          <span class="chip ${outcomeFilter === k ? "selected" : ""}" onclick="setOutcomeFilter('${esc(k)}')">
+            <span class="chip-dot" style="background:${col};"></span>
+            ${esc(k)} <strong>${v}</strong> <span style="color:var(--muted);font-weight:400;">(${pct}%)</span>
+          </span>`;
+      }).join("");
+      chips.innerHTML = allChip + rest;
+    }
+
+    function getFilteredRecent() {
+      if (!lastData) return [];
+      const q = (document.getElementById("tableSearch").value || "").trim().toLowerCase();
+      let list = [...(lastData.recent_calls || [])];
+      if (outcomeFilter !== "ALL") list = list.filter(r => (r.outcome || "") === outcomeFilter);
+      if (q) {
+        list = list.filter(r =>
+          String(r.customer_name || "").toLowerCase().includes(q) ||
+          String(r.phone || "").toLowerCase().includes(q) ||
+          String(r.row || "").includes(q) ||
+          String(r.remarks || "").toLowerCase().includes(q) ||
+          String(r.outcome || "").toLowerCase().includes(q)
+        );
+      }
+      list.sort((a, b) => {
+        const va = a[sortKey] ?? "";
+        const vb = b[sortKey] ?? "";
+        if (typeof va === "number" && typeof vb === "number") return (va - vb) * sortDir;
+        return String(va).localeCompare(String(vb)) * sortDir;
+      });
+      return list;
+    }
+
+    function renderRecentTable() {
+      const list = getFilteredRecent();
+      document.getElementById("tableCountPill").textContent = `${list.length} call${list.length === 1 ? "" : "s"}`;
+      const tbody = document.getElementById("recentBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:24px;">No matching session calls found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr onclick="openRecentDrawer(${r.row}, '${esc(r.ended_at || "")}')">
+          <td class="mono">${esc(r.ended_at || "—")}</td>
+          <td><span class="slot-tag">#${r.slot_id || "—"}</span></td>
+          <td class="mono">${r.row}</td>
+          <td><strong>${esc(r.customer_name)}</strong></td>
+          <td class="mono" style="color:#0369a1;">${esc(r.phone)}</td>
+          <td>${esc(r.status)}</td>
+          <td><span class="badge ${outcomeBadgeCls(r.outcome)}">${esc(r.outcome || "—")}</span></td>
+          <td class="mono">${r.duration_sec != null ? `${r.duration_sec}s` : "—"}</td>
+          <td class="mono">${r.cost_inr != null ? `₹${Number(r.cost_inr).toFixed(2)}` : "—"}</td>
+          <td class="remarks-cell" title="${esc(r.remarks || "")}">${esc(r.remarks || "—")}</td>
+        </tr>`).join("");
+    }
+
+    function openSlotDrawer(slotId) {
+      inspectorTarget = { type: "slot", slotId };
+      document.getElementById("drawerBackdrop").classList.add("open");
+      updateDrawer();
+    }
+
+    function openRecentDrawer(row, endedAt) {
+      inspectorTarget = { type: "recent", row, endedAt };
+      document.getElementById("drawerBackdrop").classList.add("open");
+      updateDrawer();
+    }
+
+    function closeDrawer() {
+      inspectorTarget = null;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function copyDrawerPhone() {
+      copyPhone(document.getElementById("drawerPhone").textContent.trim());
+    }
+
+    function updateDrawer() {
+      if (!inspectorTarget || !lastData) return;
+      const nowEpoch = Date.now() / 1000;
+      const item = inspectorTarget.type === "slot"
+        ? (lastData.slots || []).find(s => s.slot_id === inspectorTarget.slotId)
+        : (lastData.recent_calls || []).find(r => r.row === inspectorTarget.row && (r.ended_at || "") === inspectorTarget.endedAt);
+      if (!item) return;
+
+      const isSlot = inspectorTarget.type === "slot";
+      const name = item.customer_name || item.last_customer_name || "Idle Dialer";
+      const phone = item.phone || item.last_phone || "—";
+      const stateText = isSlot ? (item.state || "Idle") : (item.outcome || item.status);
+
+      document.getElementById("drawerSubtitle").textContent = isSlot
+        ? `DIALER #${item.slot_id}${item.row ? ` · Row ${item.row}` : " · Standby"}`
+        : `DIALER #${item.slot_id || "—"} · Row ${item.row} · Ended ${item.ended_at}`;
+      document.getElementById("drawerName").textContent = name;
+      document.getElementById("drawerPhone").textContent = phone;
+
+      const badges = [];
+      if (isSlot) {
+        const bi = badgeInfo(stateText);
+        badges.push(`<span class="badge ${bi.cls}">${esc(stateText)}</span>`);
+        if (item.phase) badges.push(`<span class="pill">Phase: ${esc(item.phase)}</span>`);
+        if (item.turn != null) badges.push(`<span class="pill">Turn ${item.turn}</span>`);
+      } else {
+        badges.push(`<span class="badge ${outcomeBadgeCls(stateText)}">${esc(stateText)}</span>`);
+        badges.push(`<span class="pill">Status: ${esc(item.status)}</span>`);
+        if (item.cost_inr != null) badges.push(`<span class="pill">Est. Cost: ₹${Number(item.cost_inr).toFixed(2)}</span>`);
+      }
+      document.getElementById("drawerBadges").innerHTML = badges.join("");
+
+      const elapsed = isSlot && item.started_epoch ? fmtElapsed(nowEpoch - item.started_epoch) : (item.duration_sec != null ? `${item.duration_sec}s` : (item.last_duration_sec != null ? `${item.last_duration_sec}s` : "—"));
+      const talk = isSlot && item.connected_epoch ? fmtElapsed(nowEpoch - item.connected_epoch) : "—";
+      document.getElementById("drawerTiming").innerHTML = `
+        <div class="timing-cell"><div class="t-lbl">Started</div><div class="t-val">${esc(item.started_at || "—")}</div></div>
+        <div class="timing-cell"><div class="t-lbl">Connected</div><div class="t-val">${esc(item.connected_at || "—")}</div></div>
+        <div class="timing-cell"><div class="t-lbl">${isSlot ? "Total / Talk" : "Duration"}</div><div class="t-val timer">${elapsed}${isSlot && item.connected_epoch ? ` / ${talk}` : ""}</div></div>`;
+
+      const chatEl = document.getElementById("drawerChat");
+      const turns = item.row ? (liveTurnMemory.get(item.row) || []) : [];
+      if (turns.length) {
+        chatEl.innerHTML = turns.map(t => `<div class="bubble ${t.role === "bot" ? "bot" : "cust"}"><div class="bubble-meta">${t.role === "bot" ? "Riya" : "Customer"}</div>${esc(t.text)}</div>`).join("");
+      } else if (!isSlot && item.remarks) {
+        chatEl.innerHTML = item.remarks.split(" | ").map(txt => `<div class="bubble cust"><div class="bubble-meta">Customer Turn</div>${esc(txt)}</div>`).join("");
+      } else {
+        chatEl.innerHTML = `<div style="color:var(--muted);text-align:center;margin:auto;">Waiting for conversation turns...</div>`;
+      }
+    }
+
+    function exportVisibleCsv() {
+      const rows = getFilteredRecent();
+      const header = ["Ended", "Dialer", "Row", "Customer Name", "Phone", "Status", "Outcome", "DurationSec", "CostINR", "Remarks"];
+      const lines = [header.join(",")].concat(rows.map(r => [
+        r.ended_at, r.slot_id, r.row, r.customer_name, r.phone, r.status, r.outcome,
+        r.duration_sec ?? "", r.cost_inr ?? "", r.remarks ?? ""
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")));
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `session_calls_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast(`Exported ${rows.length} session calls to CSV`);
+    }
+
+    function checkConvertToasts(data) {
+      for (const r of (data.recent_calls || [])) {
+        if (r.outcome === "Interested" || r.outcome === "Referred to Branch Manager") {
+          const key = `${r.row}_${r.ended_at}`;
+          if (!prevSeenConverts.has(key)) {
+            if (prevSeenConverts.size > 0 || data.batch_running) {
+              showToast(`New ${r.outcome}: ${r.customer_name} (Row ${r.row})`);
+              playConvertChime();
+            }
+            prevSeenConverts.add(key);
+          }
+        }
+      }
+    }
+
+    function render(data) {
+      lastData = data;
+      document.getElementById("clockPill").textContent = `${data.server_time || "--:--:--"} IST`;
+      document.getElementById("cpsPill").textContent = `CPS Cap: 1 / ${data.dial_interval_sec || 1.0}s`;
+
+      const slots = data.slots || [];
+      const dialerCap = data.concurrency || slots.length || 50;
+      document.getElementById("dashHeading").textContent = `AI Voice Calling Agent — ${dialerCap}-Dialer Command Center`;
+      document.getElementById("slotsTitleLbl").textContent = `${dialerCap} Parallel Dialer Slots`;
+      document.getElementById("btnShowAllSlots").textContent = `All ${dialerCap} Slots`;
+
+      const pill = document.getElementById("batchStatusPill");
+      if (data.batch_running) {
+        pill.className = "pill live";
+        pill.innerHTML = `<span class="dot pulse"></span>LIVE · ${dialerCap} DIALERS`;
+      } else if (data.stopped_at_cutoff) {
+        pill.className = "pill warn";
+        pill.innerHTML = `<span class="dot"></span>AUTO-STOPPED`;
+      } else {
+        pill.className = "pill";
+        pill.innerHTML = `<span class="dot"></span>IDLE / COMPLETED`;
+      }
+
+      const retryCh = data.retry_channels || 0;
+      const freshCh = data.fresh_channels ?? Math.max(0, dialerCap - retryCh);
+      const poolMeta = retryCh > 0
+        ? `<span>Pools: <strong>${freshCh} new + ${retryCh} retry (${data.retry_delay_hours ?? 3}h · ${data.retry_waiting_count ?? 0} cooling)</strong></span>`
+        : "";
+      document.getElementById("metaLine").innerHTML =
+        `<span>Excel: <strong>${esc(data.excel_file || "—")}</strong></span>` +
+        `<span>From: <strong class="mono">${esc(data.from_number || "—")}</strong></span>` +
+        `<span>Auto-Stop: <strong>${esc(data.stop_at || "None")}</strong></span>` +
+        poolMeta;
+
+      // Today Scorecard
+      const td = data.excel_today || {};
+      const tc = data.today_cost || {};
+      document.getElementById("todayDateLbl").textContent = data.today_date || new Date().toLocaleDateString("en-CA");
+      document.getElementById("todaySpendPill").textContent = `Today Spend: ₹${Number(tc.cost_inr || 0).toFixed(2)}`;
+      document.getElementById("tdDialled").textContent = td.dialled ?? 0;
+      document.getElementById("tdCalling").textContent = `${td.calling ?? 0} calling`;
+      document.getElementById("tdPicked").textContent = td.picked ?? 0;
+      document.getElementById("tdPickupPct").textContent = `${td.pickup_pct ?? 0}% pickup`;
+      document.getElementById("tdNoAns").textContent = td.no_answer ?? 0;
+      document.getElementById("tdErr").textContent = `${td.error ?? 0} errors`;
+      document.getElementById("tdInterested").textContent = td.interested ?? 0;
+      document.getElementById("tdBm").textContent = `+ ${td.referred_bm ?? 0} BM`;
+      document.getElementById("tdConverts").textContent = td.converts ?? 0;
+      document.getElementById("tdConvPct").textContent = `${td.convert_pct_picked ?? 0}% of picked`;
+
+      // Consolidated Scorecard
+      const cs = data.excel_consolidated || {};
+      document.getElementById("consPendingPill").textContent = `Pending: ${cs.pending ?? "—"} / ${cs.total_accounts ?? "—"}`;
+      document.getElementById("csDialled").textContent = cs.dialled ?? 0;
+      document.getElementById("csTotalAcc").textContent = `of ${cs.total_accounts ?? 0} total`;
+      document.getElementById("csPicked").textContent = cs.picked ?? 0;
+      document.getElementById("csPickupPct").textContent = `${cs.pickup_pct ?? 0}% pickup`;
+      document.getElementById("csNoAns").textContent = cs.no_answer ?? 0;
+      document.getElementById("csSkips").textContent = `${(cs.duplicate_skipped ?? 0) + (cs.invalid_number ?? 0)} dup/inv`;
+      document.getElementById("csInterested").textContent = cs.interested ?? 0;
+      document.getElementById("csBm").textContent = `+ ${cs.referred_bm ?? 0} BM`;
+      document.getElementById("csConverts").textContent = cs.converts ?? 0;
+      document.getElementById("csConvPct").textContent = `${cs.convert_pct_picked ?? 0}% of picked`;
+
+      let liveCount = 0, ringCount = 0;
+      for (const s of slots) {
+        const st = (s.state || "").toLowerCase();
+        if (st.includes("connected") || st.includes("speaking") || st.includes("listening")) liveCount++;
+        else if (st.includes("dial") || st.includes("ring")) ringCount++;
+      }
+      document.getElementById("kpiActive").textContent = `${liveCount + ringCount} / ${dialerCap}`;
+      document.getElementById("kpiActiveSub").textContent = `${liveCount} connected · ${ringCount} dialing`;
+
+      const totalQ = data.queued_total ?? 0;
+      const doneQ = data.processed_count ?? 0;
+      document.getElementById("kpiRemaining").textContent = Math.max(0, totalQ - doneQ);
+      document.getElementById("kpiTotal").textContent = `Queued: ${totalQ} · Dispatched: ${data.dispatched_count ?? 0}`;
+
+      const sOut = data.outcomes || {};
+      const comp = data.completed_count ?? 0;
+      document.getElementById("kpiCompleted").textContent = comp;
+      document.getElementById("kpiInterested").textContent = `Interested: ${sOut["Interested"] || 0} · BM: ${sOut["Referred to Branch Manager"] || 0}`;
+
+      document.getElementById("kpiCost").textContent = `₹${Number(tc.cost_inr || 0).toFixed(2)}`;
+      document.getElementById("kpiCallsToday").textContent = `${tc.calls || 0} calls logged · ${tc.tts_chars || 0} TTS chars`;
+
+      const pct = totalQ > 0 ? Math.min(100, Math.round((doneQ / totalQ) * 100)) : 0;
+      const circumference = 2 * Math.PI * 26;
+      document.getElementById("progressArc").style.strokeDashoffset = String(circumference * (1 - pct / 100));
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressCount").textContent = `${doneQ} / ${totalQ}`;
+      const skipTotal = (data.no_answer_count ?? 0) + (data.duplicate_skipped_count ?? 0) + (data.invalid_count ?? 0) + (data.error_count ?? 0);
+      document.getElementById("convRateSub").textContent = `NoAns/Skip: ${skipTotal}`;
+
+      checkConvertToasts(data);
+      renderSlots(data);
+      renderConvertsTable();
+      renderOutcomes(data);
+      renderRecentTable();
+      updateDrawer();
+    }
+
+    async function fetchNow() {
+      const url = apiInput.value.trim();
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+        document.getElementById("lastPoll").textContent = `Synced ${new Date().toLocaleTimeString()}`;
+      } catch (e) {
+        const pill = document.getElementById("batchStatusPill");
+        pill.className = "pill offline";
+        pill.innerHTML = `<span class="dot"></span>OFFLINE (${esc(e.message)})`;
+        document.getElementById("lastPoll").textContent = `Retrying...`;
+      }
+    }
+
+    function restartPollTimer() {
+      if (pollTimer) clearInterval(pollTimer);
+      if (autoPoll) pollTimer = setInterval(fetchNow, pollMs);
+    }
+
+    fetchNow();
+    restartPollTimer();
+    setInterval(() => {
+      if (lastData && lastData.batch_running) {
+        renderSlots(lastData);
+        updateDrawer();
+      }
+    }, 1000);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+  </script>
+</body>
+</html>
